@@ -381,6 +381,22 @@
       .vd-note a{ color:var(--violet-pale); text-decoration:none; border-bottom:1px solid var(--violet); padding:10px 2px; min-height:40px; display:inline-flex; align-items:center; }
       @media (max-width:700px){ .vd-grid{ grid-template-columns:1fr; } }
 
+      /* ---------- もっと見る（開閉） ---------- */
+      .more-hidden{ display:none !important; }
+      .more-toggle{
+        display:flex; align-items:center; justify-content:center; gap:12px;
+        margin:36px auto 0; padding:15px 34px; min-height:52px;
+        background:transparent; cursor:pointer;
+        font-family:inherit; font-size:13.5px; letter-spacing:.22em;
+        border:1px solid currentColor; border-radius:2px;
+        transition:opacity .3s ease;
+      }
+      #portfolio .more-toggle{ color:var(--ink); }
+      #video .more-toggle{ color:var(--paper); }
+      .more-toggle:hover{ opacity:.7; }
+      .more-toggle .mt-arrow{ display:inline-block; transition:transform .35s ease; font-size:11px; }
+      .more-toggle[aria-expanded="true"] .mt-arrow{ transform:rotate(180deg); }
+
       /* ---------- world（黒の章：山場） ---------- */
       .world-panel{
         margin-top:clamp(30px, 5vh, 48px);
@@ -605,6 +621,7 @@
             <h2 class="sec-title rv" style="--d:.08s"><span id="pfHeading">Portfolio</span><span class="jp">作品集</span></h2>
           </div>
           <div class="pf-grid" id="pfGrid"></div>
+          <button class="more-toggle" id="pfToggle" type="button" aria-expanded="false" aria-controls="pfGrid"><span class="mt-label">残りの作品を見る</span><span class="mt-arrow" aria-hidden="true">▽</span></button>
           <div class="pf-count rv"><span id="pfCount"></span></div>
         </div>
       </section>
@@ -617,6 +634,7 @@
             <h2 class="sec-title rv" style="--d:.08s"><span id="vdHeading">Video</span><span class="jp">動画</span></h2>
           </div>
           <div class="vd-grid" id="vdGrid"></div>
+          <button class="more-toggle" id="vdToggle" type="button" aria-expanded="false" aria-controls="vdGrid"><span class="mt-label">残りの動画を見る</span><span class="mt-arrow" aria-hidden="true">▽</span></button>
           <div class="vd-note rv"><span id="vdCount"></span></div>
         </div>
       </section>
@@ -5456,7 +5474,7 @@ three/build/three.module.js:
       WORKS.forEach(function(w, idx){
         var b = document.createElement("button");
         b.type = "button";
-        b.className = "pf-item rv-img " + (spans[idx] || "");
+        b.className = "pf-item rv-img " + (spans[idx] || "") + (idx >= 12 ? " more-item more-hidden" : "");
         b.style.setProperty("--d", (idx % 4) * 0.07 + "s");
         b.setAttribute("aria-label", w.alt + "を拡大表示");
         var img = document.createElement("img");
@@ -5491,7 +5509,7 @@ three/build/three.module.js:
       document.addEventListener("visibilitychange", function(){ syncGridVideos(); });
       VIDEOS.forEach(function(v, idx){
         var b = document.createElement("div");
-        b.className = "vd-card rv-img";
+        b.className = "vd-card rv-img" + (idx >= 4 ? " more-item more-hidden" : "");
         b.style.setProperty("--d", (idx % 2) * 0.08 + "s");
         b.setAttribute("role", "button");
         b.setAttribute("tabindex", "0");
@@ -5522,6 +5540,28 @@ three/build/three.module.js:
         if (vdIO) vdIO.observe(vid);
         else { vid._inView = true; playGridVideo(vid); }
       });
+
+      /* ============ もっと見る（開閉） ============ */
+      function wireMoreToggle(btnId, itemSelector, restCount, unit){
+        var btn = document.getElementById(btnId);
+        if (!btn) return;
+        if (restCount <= 0) { btn.style.display = "none"; return; }
+        var label = btn.querySelector(".mt-label");
+        function setLabel(open){
+          label.textContent = open ? "閉じる" : ("残り" + restCount + unit + "を見る");
+        }
+        setLabel(false);
+        btn.addEventListener("click", function(){
+          var open = btn.getAttribute("aria-expanded") === "true";
+          document.querySelectorAll(itemSelector).forEach(function(el){
+            el.classList.toggle("more-hidden", open);
+          });
+          btn.setAttribute("aria-expanded", String(!open));
+          setLabel(!open);
+        });
+      }
+      wireMoreToggle("pfToggle", "#pfGrid .more-item", WORKS.length - 12, "点");
+      wireMoreToggle("vdToggle", "#vdGrid .more-item", VIDEOS.length - 4, "本");
 
       /* ============ marquee: duplicate track for seamless loop ============ */
       var mq = document.getElementById("mqTrack");
