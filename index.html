@@ -573,7 +573,7 @@
         <div class="hero-top">
           <p class="emblem rv in"><span class="star">†</span> Multidisciplinary Artist <span class="star">†</span></p>
           <h1 aria-label="SHIRO"><span class="ch" style="--i:0">S</span><span class="ch" style="--i:1">H</span><span class="ch" style="--i:2">I</span><span class="ch" style="--i:3">R</span><span class="ch" style="--i:4">O</span></h1>
-          <p class="hero-tag">drifting white, resounding light —<br /><span class="jp" id="heroQuote">漂う白、響く光。沈む黒、揺れる影。</span></p>
+          <p class="hero-tag">drifting white, resounding light —<br /><span class="jp" id="heroQuote">漂う白、響く光。<br />沈む黒、揺れる影。</span></p>
           <p class="hero-sub">SHIRO — Sound · 3D Art · Photography</p>
         </div>
         <figure class="hero-visual">
@@ -5434,7 +5434,7 @@ three/build/three.module.js:
         document.title = B.title;
         var md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute("content", B.description);
         var hq = document.getElementById("heroQuote");
-        if (hq && B.quote) { var q = B.quote.replace(/\n\s*\n/g, "。").replace(/\n/g, ""); hq.textContent = /。$/.test(q) ? q : q + "。"; }
+        if (hq && B.quote) { var parts = B.quote.split(/\n\s*\n/); hq.innerHTML = parts.map(function(p){ var t = p.replace(/\n/g, ""); return /。$/.test(t) ? t : t + "。"; }).join("<br />"); }
         var hl = document.getElementById("heroLink"); if (hl) hl.href = B.heroUrl;
         var hi = document.getElementById("heroImg"); if (hi) hi.alt = B.heroAlt;
         var hs = document.querySelector(".hero-sub"); if (hs) hs.textContent = B.subtitle;
